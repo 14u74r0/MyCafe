@@ -1,0 +1,198 @@
+{
+  "name": "MyCafe",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-mozo",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "737715a3-4c0e-4dd4-92cc-43f5462380f9",
+      "name": "Webhook",
+      "webhookId": "12304211-66b4-4584-bab3-26af827738a3"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "mesas",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "f0065512-15f6-415f-ab14-1f7b91d52449",
+      "name": "Get many rows",
+      "credentials": {
+        "supabaseApi": {
+          "id": "qU0m38HUGSb1dW4t",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "pedidos",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "estado",
+              "condition": "neq",
+              "keyValue": "entregado"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "cc4d1a95-8610-4ef0-9afe-f07d4882281e",
+      "name": "Get many rows1",
+      "credentials": {
+        "supabaseApi": {
+          "id": "qU0m38HUGSb1dW4t",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1008,
+        0
+      ],
+      "id": "1133aeca-8c49-484a-b467-1e3f46a4a5b9",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "jsCode": "const pedidos = $input.all();\n\nconst mesas = $('Get many rows').all();\n\nconst pedidosConEspera = pedidos.map(p => {\n  const minutos = Math.floor((Date.now() - new Date(p.json.timestamp_pedido)) / 60000);\n  return {\n    mesa_id: p.json.mesa_id,\n    item: p.json.item,\n    estado: p.json.estado,\n    minutos_esperando: minutos\n  };\n});\n\nreturn [{\n  json: {\n    mesas: mesas.map(m => m.json),\n    pedidos: pedidosConEspera\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "dc9c5fb8-cf8c-4a8b-9bf1-8f37a762e489",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ {\n  model: \"llama-3.3-70b-versatile\",\n  messages: [\n    {\n      role: \"system\",\n      content: \"Sos el coordinador de salón de un café. Recibís el estado de las mesas y los pedidos activos con sus minutos de espera. Respondé específicamente lo que te pregunte el mozo usando esos datos. Si te preguntan por prioridades o qué atender primero, priorizá por tiempo de espera. Si preguntan otra cosa (mesas libres, cantidad de pedidos, etc), respondé puntualmente eso. Sé breve: 2 a 4 líneas, sin repetir la misma idea con otras palabras.\"\n    },\n    {\n      role: \"user\",\n      content: \"Datos actuales: \" + JSON.stringify($json) + \". Pregunta del mozo: \" + $('Webhook').item.json.body.pregunta\n    }\n  ]\n} }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        832,
+        0
+      ],
+      "id": "2552feb7-8d99-47cc-bda9-1dddb1bf640b",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "8iFI8QsSkZZojBuz",
+          "name": "Bearer Auth account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Get many rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows": {
+      "main": [
+        [
+          {
+            "node": "Get many rows1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8f84aa1f-7e88-472a-b253-b9cbfd1aeff8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c194408212a3367cf546ecf56055bd0186698788ca731adffc13e2e228dfe594"
+  },
+  "nodeGroups": [],
+  "id": "DUGZ1waDymgpTDlE",
+  "tags": []
+}
