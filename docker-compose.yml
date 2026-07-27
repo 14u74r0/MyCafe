@@ -13,5 +13,21 @@ services:
     volumes:
       - n8n_data:/home/node/.n8n
 
+  web:
+    image: nginx:alpine
+    container_name: salon-cafe-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_ANON_KEY=${SUPABASE_ANON_KEY}
+      - N8N_WEBHOOK_URL=${N8N_WEBHOOK_URL}
+    volumes:
+      - ./frontend:/usr/share/nginx/html
+    entrypoint: >
+      sh -c "envsubst '$$SUPABASE_URL $$SUPABASE_ANON_KEY $$N8N_WEBHOOK_URL' < /usr/share/nginx/html/config.template.js > /usr/share/nginx/html/config.js && nginx -g 'daemon off;'"
+
 volumes:
   n8n_data:
+    external: true

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Esquina — Coordinador de Salón</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;1,500;1,600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Coordinador de salón · en vivo</div>
+  <h1>La Esquina</h1>
+  <div class="subtitle">Estado de mesas y pedidos, con asistencia de IA</div>
+</header>
+
+<main>
+  <section>
+    <h2>Mesas</h2>
+    <!-- #mesas: contenedor de la grilla, poblado por script.js -->
+    <div id="mesas" class="mesas-grid">
+      <div class="subtitle">Cargando mesas...</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Preguntale al asistente</h2>
+    <div class="chat-panel">
+      <!-- #respuesta: donde se muestra el texto que devuelve Groq vía n8n -->
+      <div id="respuesta">Hacé una pregunta, por ejemplo: "¿qué mesas necesito atender?"</div>
+      <div class="input-row">
+        <input type="text" id="pregunta" placeholder="Escribí tu pregunta..." value="que mesas necesito atender">
+        <button id="btnEnviar">Preguntar</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- #overlay: modal tipo ticket con el detalle de pedido de una mesa -->
+<div class="overlay" id="overlay">
+  <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="ticket-titulo">
+    <h3 id="ticket-titulo">Mesa —</h3>
+    <div class="ticket-sub">DETALLE DEL PEDIDO</div>
+    <hr>
+    <div id="ticket-items"></div>
+    <hr>
+    <button class="ticket-close" id="btnCerrarTicket">cerrar</button>
+  </div>
+</div>
+
+<!--
+  config.js define window.APP_CONFIG con las 3 claves (SUPABASE_URL, SUPABASE_ANON_KEY, N8N_WEBHOOK_URL).
+  En producción (con docker-compose + nginx) este archivo se genera solo a partir del .env.
+  Para desarrollo local sin Docker, copiá config.example.js a config.js y completalo a mano.
+-->
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
