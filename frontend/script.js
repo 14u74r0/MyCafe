@@ -1,9 +1,3 @@
-// ============================================
-// script.js — lógica del coordinador de salón
-// Lee la configuración desde window.APP_CONFIG,
-// que define config.js (ver config.example.js).
-// ============================================
-
 const CONFIG = window.APP_CONFIG || {};
 const SUPABASE_URL = CONFIG.SUPABASE_URL;
 const SUPABASE_ANON_KEY = CONFIG.SUPABASE_ANON_KEY;
@@ -11,7 +5,6 @@ const N8N_WEBHOOK_URL = CONFIG.N8N_WEBHOOK_URL;
 
 let pedidosCache = [];
 
-// ---- Carga la grilla de mesas + pedidos activos desde Supabase ----
 async function cargarMesas() {
   const cont = document.getElementById('mesas');
   try {
@@ -48,7 +41,6 @@ async function cargarMesas() {
   }
 }
 
-// ---- Abre el modal tipo ticket con el detalle de pedido de una mesa ----
 function abrirTicket(mesa) {
   document.getElementById('ticket-titulo').textContent = `Mesa ${mesa.numero}`;
   const itemsCont = document.getElementById('ticket-items');
@@ -75,7 +67,6 @@ function cerrarTicket() {
   document.getElementById('overlay').classList.remove('open');
 }
 
-// ---- Chat con el asistente (vía webhook de n8n) ----
 async function preguntar() {
   const input = document.getElementById('pregunta');
   const respuestaDiv = document.getElementById('respuesta');
@@ -101,7 +92,7 @@ async function preguntar() {
       texto = data.choices[0].message.content;
     }
     respuestaDiv.textContent = texto;
-    cargarMesas(); // refresca la grilla por si cambió algo
+    cargarMesas(); 
   } catch (err) {
     respuestaDiv.textContent = `Error: ${err.message}`;
   } finally {
@@ -109,7 +100,6 @@ async function preguntar() {
   }
 }
 
-// ---- Listeners ----
 document.getElementById('btnEnviar').addEventListener('click', preguntar);
 document.getElementById('pregunta').addEventListener('keypress', e => {
   if (e.key === 'Enter') preguntar();
