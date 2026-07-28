@@ -19,7 +19,6 @@
 <main>
   <section>
     <h2>Mesas</h2>
-    <!-- #mesas: contenedor de la grilla, poblado por script.js -->
     <div id="mesas" class="mesas-grid">
       <div class="subtitle">Cargando mesas...</div>
     </div>
@@ -28,7 +27,6 @@
   <section>
     <h2>Preguntale al asistente</h2>
     <div class="chat-panel">
-      <!-- #respuesta: donde se muestra el texto que devuelve Groq vía n8n -->
       <div id="respuesta">Hacé una pregunta, por ejemplo: "¿qué mesas necesito atender?"</div>
       <div class="input-row">
         <input type="text" id="pregunta" placeholder="Escribí tu pregunta..." value="que mesas necesito atender">
@@ -38,7 +36,6 @@
   </section>
 </main>
 
-<!-- #overlay: modal tipo ticket con el detalle de pedido de una mesa -->
 <div class="overlay" id="overlay">
   <div class="ticket" role="dialog" aria-modal="true" aria-labelledby="ticket-titulo">
     <h3 id="ticket-titulo">Mesa —</h3>
@@ -50,11 +47,7 @@
   </div>
 </div>
 
-<!--
-  config.js define window.APP_CONFIG con las 3 claves (SUPABASE_URL, SUPABASE_ANON_KEY, N8N_WEBHOOK_URL).
-  En producción (con docker-compose + nginx) este archivo se genera solo a partir del .env.
-  Para desarrollo local sin Docker, copiá config.example.js a config.js y completalo a mano.
--->
+
 <script src="config.js"></script>
 <script src="script.js"></script>
 </body>
