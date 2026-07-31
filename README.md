@@ -74,9 +74,3 @@ Guardá y abrí el archivo en el navegador.
 ├── .env.example               # Plantilla de variables — copiar a .env
 └── README.md
 ```
-
-## Notas de diseño (para la defensa oral)
-
-- Se usó **Groq** en vez de Ollama local para asegurar estabilidad en la demo, sin depender de recursos de GPU durante la presentación.
-- RLS (Row Level Security) no está activado en las tablas de Supabase por simplicidad del MVP académico; en un entorno productivo real se configurarían políticas de acceso.
-- El patrón de arquitectura sigue MVC: Supabase (Model), n8n (Controller), HTML (View).
